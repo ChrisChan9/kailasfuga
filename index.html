@@ -1,21 +1,14 @@
 <!DOCTYPE html>
 <!--
-  FUGA 现场信息采集系统 · iframe 包装页
+  FUGA 现场信息采集系统 · iframe 包装页（已配置正式 /exec 链接）
   =====================================================================
-  作用：把 Apps Script 页面整页嵌入，隐藏 Google 强制注入的顶部横幅
-  （「此应用由 Google Apps 脚本用户创建」）。
+  作用：把 Apps Script 页面整页嵌入，隐藏 Google 强制注入的顶部横幅。
 
-  使用方法（只需两步）：
-  1. 把下方 WEB_APP_URL 替换为你的 Apps Script /exec 正式链接（保留引号）
-     ⚠ 必须是 /exec 链接；/dev 测试链接匿名用户无法访问
-  2. 把本文件另存为 index.html，托管到任意免费静态托管：
-     - Netlify Drop（最简单）：https://app.netlify.com/drop 拖入即得域名
-     - GitHub Pages：建仓库 → 上传 index.html → Settings → Pages → 选 main / root
-  3. 之后对客户分发的所有链接都用你的托管域名（如 https://xxx.netlify.app），
-     ?page=checkout / qr=1 等参数会自动透传给内部页面
+  本文件已配置好 WEB_APP_URL，直接上传 GitHub 仓库即可（同名覆盖旧文件 →
+  Commit changes → 约 1 分钟后生效）。
 
-  效果：客户通过托管域名访问时不会再看到 Google 横幅。
-  （直接访问 /exec 原链接仍会显示横幅，属 Google 平台行为。）
+  提醒：Apps Script 侧需要已部署包含 XFrameOptionsMode.ALLOWALL 的
+  新版 Code.gs（管理部署 → 新版本），否则嵌入会被 Google 拒绝（页面空白）。
 -->
 <html lang="fr">
 <head>
@@ -65,8 +58,7 @@
 (function () {
   "use strict";
 
-  /* ←←← 在这里粘贴你的 /exec 正式链接（保留引号） →→→ */
-  var WEB_APP_URL = "__https://script.google.com/macros/s/AKfycbyXgcaMtiQhlCxh1bDOWEZiItuxJLhh_sZsb_WltrKZ_op2Xs1uzzM3k3fdvgR7DwMpuQ/exec_";
+  var WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyXgcaMtiQhlCxh1bDOWEZiItuxJLhh_sZsb_WltrKZ_op2Xs1uzzM3k3fdvgR7DwMpuQ/exec";
 
   var valid = /^https?:\/\//.test(WEB_APP_URL)
     && WEB_APP_URL.indexOf("script.google.com") >= 0;
