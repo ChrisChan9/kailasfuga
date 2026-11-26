@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!--
+  FUGA 现场信息采集系统 · iframe 包装页
+  =====================================================================
+  作用：把 Apps Script 页面整页嵌入，隐藏 Google 强制注入的顶部横幅
+  （「此应用由 Google Apps 脚本用户创建」）。
+
+  使用方法（只需两步）：
+  1. 把下方 WEB_APP_URL 替换为你的 Apps Script /exec 正式链接（保留引号）
+     ⚠ 必须是 /exec 链接；/dev 测试链接匿名用户无法访问
+  2. 把本文件另存为 index.html，托管到任意免费静态托管：
+     - Netlify Drop（最简单）：https://app.netlify.com/drop 拖入即得域名
+     - GitHub Pages：建仓库 → 上传 index.html → Settings → Pages → 选 main / root
+  3. 之后对客户分发的所有链接都用你的托管域名（如 https://xxx.netlify.app），
+     ?page=checkout / qr=1 等参数会自动透传给内部页面
+
+  效果：客户通过托管域名访问时不会再看到 Google 横幅。
+  （直接访问 /exec 原链接仍会显示横幅，属 Google 平台行为。）
+-->
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Inscription &amp; Essai · FUGA</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: #000000; overflow: hidden;
+  }
+  .frame {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    border: 0; display: block;
+  }
+  .setup {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    display: none; align-items: center; justify-content: center;
+    background: #000; color: #fff; font-family: "Helvetica Neue", Arial, sans-serif;
+    padding: 24px;
+  }
+  .setup .box {
+    max-width: 420px; background: #101014; border: 1px solid #2a2a33;
+    border-radius: 16px; padding: 24px 20px; font-size: 15px; line-height: 1.6;
+  }
+  .setup .box b { color: #E478CF; }
+  .setup code {
+    display: block; margin-top: 10px; padding: 10px 12px; border-radius: 9px;
+    background: #16161c; color: #F2A8E3; font-size: 13px; word-break: break-all;
+  }
+</style>
+</head>
+<body>
+
+<iframe id="app" class="frame" title="FUGA" referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+<div class="setup" id="setup">
+  <div class="box">
+    <b>⚠ 配置未完成</b><br>
+    请先编辑本文件，把 <b>WEB_APP_URL</b> 替换为你的 Apps Script <b>/exec</b> 正式链接，再重新上传托管。
+    <code>var WEB_APP_URL = "https://script.google.com/macros/s/…/exec";</code>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ←←← 在这里粘贴你的 /exec 正式链接（保留引号） →→→ */
+  var WEB_APP_URL = "__https://script.google.com/macros/s/AKfycbyXgcaMtiQhlCxh1bDOWEZiItuxJLhh_sZsb_WltrKZ_op2Xs1uzzM3k3fdvgR7DwMpuQ/exec_";
+
+  var valid = /^https?:\/\//.test(WEB_APP_URL)
+    && WEB_APP_URL.indexOf("script.google.com") >= 0;
+
+  if (!valid) {
+    document.getElementById("setup").style.display = "flex";
+    return;
+  }
+
+  /* 透传本页收到的查询参数（?page=checkout / qr=1 等） */
+  var qs = window.location.search;
+  var sep = qs ? "&" : "?";
+
+  /* 告知内部页面「当前包装页地址」：归还台二维码将指向包装域名而非 /exec 链接 */
+  var hostPage = encodeURIComponent(
+    window.location.origin + window.location.pathname
+  );
+
+  document.getElementById("app").src
+    = WEB_APP_URL + qs + sep + "hostpage=" + hostPage;
+})();
+</script>
+</body>
+</html>
